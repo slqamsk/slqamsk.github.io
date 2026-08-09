@@ -79,8 +79,8 @@ systemctl status ssh
    | Host | `XXX.XXX.XXX.XXX` (IP вашего сервера) |
    | Login | ваше_имя_пользователя |
    | SSH port | `22` |
-   | Session type | `Single Application` (или `Одно приложение`) |
-   | Command | `firefox` |
+   | Session type | **Приложение** (или `Single Application` / `Одно приложение`) |
+   | Command | **Веб-браузер** (или `firefox`) |
 
 4. Перейдите на вкладку **"Media"** (или **"Медиа"**):
 
