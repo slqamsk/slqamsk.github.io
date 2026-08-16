@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Штрафы ГИБДД — калькулятор превышения скорости</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f4f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .card {
+            background: #fff;
+            max-width: 600px;
+            width: 100%;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            padding: 30px 35px 40px;
+            transition: 0.3s;
+        }
+        h1 {
+            font-size: 26px;
+            font-weight: 600;
+            color: #1a2b4c;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        h1 small {
+            font-size: 14px;
+            font-weight: 400;
+            color: #5e6f8d;
+            margin-left: auto;
+        }
+        .subhead {
+            color: #5e6f8d;
+            font-size: 14px;
+            border-bottom: 2px solid #e9eef3;
+            padding-bottom: 18px;
+            margin-bottom: 25px;
+        }
+        .form-group {
+            margin-bottom: 22px;
+        }
+        label {
+            display: block;
+            font-weight: 500;
+            color: #1a2b4c;
+            margin-bottom: 6px;
+            font-size: 15px;
+        }
+        label .hint {
+            font-weight: 400;
+            color: #7a8aa5;
+            font-size: 13px;
+        }
+        .input-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .input-row .form-group {
+            flex: 1;
+            min-width: 120px;
+        }
+        input[type="text"], select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #dce3ec;
+            border-radius: 12px;
+            font-size: 16px;
+            background: #fafcff;
+            transition: 0.2s;
+            color: #1a2b4c;
+        }
+        input[type="text"]:focus, select:focus {
+            outline: none;
+            border-color: #2a6df4;
+            box-shadow: 0 0 0 4px rgba(42, 109, 244, 0.1);
+            background: #fff;
+        }
+        .radio-group {
+            display: flex;
+            gap: 25px;
+            margin-top: 4px;
+        }
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 400;
+            font-size: 15px;
+            cursor: pointer;
+            color: #1a2b4c;
+        }
+        .radio-group input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #2a6df4;
+            cursor: pointer;
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 4px;
+        }
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: #2a6df4;
+            cursor: pointer;
+        }
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: #2a6df4;
+            border: none;
+            border-radius: 14px;
+            color: #fff;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 8px;
+            letter-spacing: 0.5px;
+        }
+        .btn:hover {
+            background: #1a56d4;
+            transform: scale(1.01);
+            box-shadow: 0 8px 20px rgba(42, 109, 244, 0.3);
+        }
+        .btn:active {
+            transform: scale(0.98);
+        }
+        .result {
+            margin-top: 28px;
+            padding: 20px 22px;
+            background: #f8faff;
+            border-radius: 16px;
+            border-left: 5px solid #2a6df4;
+            display: none;
+        }
+        .result.visible {
+            display: block;
+        }
+        .result .title {
+            font-weight: 600;
+            font-size: 18px;
+            color: #1a2b4c;
+            margin-bottom: 8px;
+        }
+        .result .detail {
+            font-size: 15px;
+            color: #2d4059;
+            line-height: 1.6;
+        }
+        .result .detail span {
+            font-weight: 600;
+            color: #1a2b4c;
+        }
+        .result .penalty {
+            font-size: 22px;
+            font-weight: 700;
+            color: #c44536;
+            margin: 10px 0 6px;
+        }
+        .result .penalty.green {
+            color: #2a8e5c;
+        }
+        .result .note {
+            font-size: 13px;
+            color: #6c7a94;
+            margin-top: 8px;
+            border-top: 1px dashed #dce3ec;
+            padding-top: 10px;
+        }
+        .error {
+            color: #d1453b;
+            font-size: 14px;
+            margin-top: 5px;
+            font-weight: 500;
+        }
+        .error-border {
+            border-color: #d1453b !important;
+        }
+        @media (max-width: 500px) {
+            .card { padding: 20px; }
+            .input-row { flex-direction: column; gap: 0; }
+            .radio-group { flex-wrap: wrap; gap: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>
+            🚗 Штрафы ГИБДД
+            <small>ст. 12.9 КоАП</small>
+        </h1>
+        <div class="subhead">
+            Калькулятор превышения скорости
+        </div>
+
+        <form id="calcForm" novalidate>
+            <div class="input-row">
+                <div class="form-group">
+                    <label for="limit">Разрешённая скорость <span class="hint">(км/ч)</span></label>
+                    <input type="text" id="limit" placeholder="например, 60" value="60">
+                </div>
+                <div class="form-group">
+                    <label for="actual">Фактическая скорость <span class="hint">(км/ч)</span></label>
+                    <input type="text" id="actual" placeholder="введите скорость" value="80">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Тип нарушения</label>
+                <div class="radio-group">
+                    <label><input type="radio" name="violationType" value="first" checked> Первое</label>
+                    <label><input type="radio" name="violationType" value="repeat"> Повторное</label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="discountCheck">Скидка 25% при оплате в первые 20 дней</label>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="discountCheck">
+                    <span style="color:#2d4059;">Применить скидку к штрафу</span>
+                </div>
+            </div>
+
+            <button type="button" class="btn" id="calcBtn">Рассчитать</button>
+        </form>
+
+        <div class="result" id="resultBlock">
+            <div class="title">Результат расчёта</div>
+            <div class="detail" id="resultDetail"></div>
+            <div class="penalty" id="penaltyAmount"></div>
+            <div class="note" id="resultNote"></div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const limitInput = document.getElementById('limit');
+            const actualInput = document.getElementById('actual');
+            const violationRadios = document.querySelectorAll('input[name="violationType"]');
+            const discountCheck = document.getElementById('discountCheck');
+            const calcBtn = document.getElementById('calcBtn');
+            const resultBlock = document.getElementById('resultBlock');
+            const resultDetail = document.getElementById('resultDetail');
+            const penaltyAmount = document.getElementById('penaltyAmount');
+            const resultNote = document.getElementById('resultNote');
+
+            function getViolationType() {
+                for (let radio of violationRadios) {
+                    if (radio.checked) return radio.value;
+                }
+                return 'first';
+            }
+
+            function parseNumber(value) {
+                // Убираем пробелы, заменяем запятую на точку, парсим float
+                let cleaned = value.trim().replace(/,/g, '.');
+                let num = parseFloat(cleaned);
+                if (isNaN(num)) return null;
+                return num;
+            }
+
+            function roundToInt(value) {
+                return Math.round(value);
+            }
+
+            function formatMoney(value) {
+                return value.toLocaleString('ru-RU') + ' ₽';
+            }
+
+            function showError(message) {
+                resultBlock.classList.remove('visible');
+                alert('Ошибка: ' + message);
+            }
+
+            function calculate() {
+                // 1. Получаем и валидируем значения
+                const limitVal = parseNumber(limitInput.value);
+                const actualVal = parseNumber(actualInput.value);
+
+                if (limitVal === null) {
+                    showError('Введите корректное число для разрешённой скорости.');
+                    return;
+                }
+                if (actualVal === null) {
+                    showError('Введите корректное число для фактической скорости.');
+                    return;
+                }
+                if (limitVal < 0) {
+                    showError('Разрешённая скорость не может быть отрицательной.');
+                    return;
+                }
+                if (actualVal < 0) {
+                    showError('Фактическая скорость не может быть отрицательной.');
+                    return;
+                }
+                if (actualVal > 400) {
+                    showError('Слишком высокая скорость (максимум 400 км/ч).');
+                    return;
+                }
+                if (limitVal > 200) {
+                    showError('Разрешённая скорость не может превышать 200 км/ч.');
+                    return;
+                }
+
+                const violationType = getViolationType();
+                const applyDiscount = discountCheck.checked;
+
+                const excess = actualVal - limitVal; // превышение
+
+                // 2. Проверка на отсутствие нарушения
+                if (excess <= 20) {
+                    resultBlock.classList.add('visible');
+                    penaltyAmount.textContent = '';
+                    penaltyAmount.className = 'penalty green';
+                    resultDetail.innerHTML = `Превышение: <span>${excess.toFixed(1)} км/ч</span> (не более 20)`;
+                    penaltyAmount.textContent = '✅ Нарушения нет';
+                    resultNote.textContent = 'Штраф не назначается.';
+                    return;
+                }
+
+                // 3. Определяем диапазон превышения
+                let rangeKey = '';
+                if (excess > 20 && excess <= 40) rangeKey = '20-40';
+                else if (excess > 40 && excess <= 60) rangeKey = '40-60';
+                else if (excess > 60 && excess <= 80) rangeKey = '60-80';
+                else if (excess > 80) rangeKey = '80+';
+                else {
+                    // На всякий случай
+                    resultBlock.classList.add('visible');
+                    resultDetail.innerHTML = 'Некорректное значение превышения.';
+                    penaltyAmount.textContent = '';
+                    return;
+                }
+
+                // 4. Расчёт наказания по таблице
+                let penaltyText = '';
+                let penaltySum = null; // если штраф
+                let isLicense = false;
+                let licenseMonths = null;
+                let isFirst = (violationType === 'first');
+
+                if (isFirst) {
+                    // Первое нарушение
+                    switch (rangeKey) {
+                        case '20-40':
+                            penaltySum = 750;
+                            penaltyText = 'Штраф 750 ₽';
+                            break;
+                        case '40-60':
+                            penaltySum = 1875; // среднее от 1500-2250
+                            penaltyText = 'Штраф 1500–2250 ₽ (среднее 1875 ₽)';
+                            break;
+                        case '60-80':
+                            // алгоритм: если превышение <= 100 -> штраф, иначе лишение
+                            if (excess <= 100) {
+                                penaltySum = 3375; // среднее от 3000-3750
+                                penaltyText = 'Штраф 3000–3750 ₽ (среднее 3375 ₽)';
+                            } else {
+                                isLicense = true;
+                                licenseMonths = '4–6';
+                                penaltyText = 'Лишение прав на 4–6 месяцев';
+                            }
+                            break;
+                        case '80+':
+                            if (excess <= 100) {
+                                penaltySum = 7500;
+                                penaltyText = 'Штраф 7500 ₽';
+                            } else {
+                                isLicense = true;
+                                licenseMonths = '6';
+                                penaltyText = 'Лишение прав на 6 месяцев';
+                            }
+                            break;
+                    }
+                } else {
+                    // Повторное нарушение
+                    switch (rangeKey) {
+                        case '20-40':
+                            penaltySum = 750;
+                            penaltyText = 'Штраф 750 ₽';
+                            break;
+                        case '40-60':
+                            penaltySum = 3375; // среднее от 3000-3750
+                            penaltyText = 'Штраф 3000–3750 ₽ (среднее 3375 ₽)';
+                            break;
+                        case '60-80':
+                            isLicense = true;
+                            licenseMonths = '12';
+                            penaltyText = 'Лишение прав на 1 год';
+                            break;
+                        case '80+':
+                            isLicense = true;
+                            licenseMonths = '12';
+                            penaltyText = 'Лишение прав на 1 год';
+                            break;
+                    }
+                }
+
+                // 5. Формирование результата
+                let detailHTML = `
+                    Превышение: <span>${excess.toFixed(1)} км/ч</span><br>
+                    Тип нарушения: <span>${isFirst ? 'Первое' : 'Повторное'}</span><br>
+                    Диапазон: <span>${rangeKey}</span><br>
+                    Наказание: <span>${penaltyText}</span>
+                `;
+
+                let penaltyDisplay = '';
+                let noteText = '';
+
+                if (isLicense) {
+                    penaltyDisplay = `🚫 Лишение прав на ${licenseMonths} ${licenseMonths === '1' ? 'месяц' : 'месяцев'}`;
+                    penaltyAmount.className = 'penalty';
+                    noteText = 'Скидка на лишение прав не распространяется.';
+                } else if (penaltySum !== null) {
+                    let finalSum = penaltySum;
+                    let discountApplied = false;
+                    if (applyDiscount) {
+                        finalSum = roundToInt(penaltySum * 0.75);
+                        discountApplied = true;
+                    }
+                    penaltyDisplay = `💰 ${formatMoney(finalSum)}`;
+                    penaltyAmount.className = 'penalty';
+                    if (discountApplied) {
+                        noteText = `Скидка 25% применена. Исходная сумма: ${formatMoney(penaltySum)} → к оплате: ${formatMoney(finalSum)}.`;
+                    } else {
+                        noteText = `Сумма штрафа: ${formatMoney(penaltySum)}. При оплате в первые 20 дней — скидка 25%.`;
+                    }
+                } else {
+                    penaltyDisplay = '—';
+                    penaltyAmount.className = 'penalty';
+                    noteText = 'Не удалось определить наказание.';
+                }
+
+                // Вывод
+                resultBlock.classList.add('visible');
+                resultDetail.innerHTML = detailHTML;
+                penaltyAmount.textContent = penaltyDisplay;
+                resultNote.textContent = noteText;
+            }
+
+            // Обработчик кнопки
+            calcBtn.addEventListener('click', calculate);
+
+            // Автоматический расчёт при нажатии Enter в любом поле (через форму)
+            document.getElementById('calcForm').addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    calculate();
+                }
+            });
+
+            // Дополнительно: при изменении полей можно сделать авторасчёт, но по заданию лучше по кнопке.
+            // Для удобства добавим авто-расчёт при потере фокуса? Но оставим по кнопке.
+        })();
+    </script>
+</body>
+</html>
