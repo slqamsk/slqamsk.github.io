@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Система вентиляции двух лабораторий</title>
+<style>
+  :root {
+    --bg: #eef2f9;
+    --card: #ffffff;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #e2e8f0;
+    --blue: #2563eb;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 32px 16px 48px;
+    background: radial-gradient(circle at 50% 0%, #ffffff 0%, var(--bg) 65%);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    color: var(--text);
+  }
+
+  .wrap { max-width: 900px; margin: 0 auto; }
+
+  h1 {
+    margin: 0 0 6px;
+    font-size: 26px;
+    letter-spacing: -0.02em;
+  }
+
+  .subtitle {
+    margin: 0 0 24px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  /* ---------- Глобальный статус ---------- */
+
+  .global-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 22px;
+    margin-bottom: 22px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px -16px rgba(15, 23, 42, .25);
+  }
+
+  .global-card__label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+
+  /* ---------- Панели лабораторий ---------- */
+
+  .panels {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  @media (max-width: 700px) {
+    .panels { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 20px;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px -16px rgba(15, 23, 42, .25);
+    transition: border-color .2s, box-shadow .2s;
+  }
+
+  .panel.is-active {
+    border-color: var(--blue);
+    box-shadow: 0 1px 2px rgba(37, 99, 235, .08), 0 10px 28px -16px rgba(37, 99, 235, .55);
+  }
+
+  .panel__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .panel__head h2 {
+    margin: 0;
+    font-size: 18px;
+    letter-spacing: -0.01em;
+  }
+
+  .panel__tag {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: var(--blue);
+    background: #dbeafe;
+    border-radius: 999px;
+    padding: 4px 10px;
+    opacity: 0;
+    transition: opacity .2s;
+  }
+
+  .panel.is-active .panel__tag { opacity: 1; }
+
+  .panel__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+
+  .panel__row-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  /* ---------- Индикаторы (пилюли) ---------- */
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    background: #e5e7eb;
+    color: #374151;
+    transition: background .2s, color .2s;
+  }
+
+  .pill::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: currentColor;
+    flex: none;
+  }
+
+  .pill[data-state="none"],
+  .pill[data-state="free"] {
+    background: #dcfce7;
+    color: #15803d;
+  }
+
+  .pill[data-state="lab1"],
+  .pill[data-state="lab2"],
+  .pill[data-state="working"] {
+    background: #dbeafe;
+    color: #1d4ed8;
+  }
+
+  .pill[data-state="busy"] {
+    background: #fef3c7;
+    color: #b45309;
+  }
+
+  /* ---------- Кнопки ---------- */
+
+  .buttons {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn {
+    flex: 1 1 0;
+    padding: 10px 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background .15s, border-color .15s, transform .05s, opacity .15s;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+  }
+
+  .btn:active:not(:disabled) { transform: translateY(1px); }
+
+  .btn:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+  }
+
+  .btn:disabled {
+    opacity: .38;
+    cursor: not-allowed;
+  }
+
+  .btn--on:not(:disabled) {
+    background: #dcfce7;
+    border-color: #86efac;
+    color: #15803d;
+  }
+  .btn--on:hover:not(:disabled) { background: #bbf7d0; }
+
+  .btn--off:not(:disabled) {
+    background: #fee2e2;
+    border-color: #fca5a5;
+    color: #b91c1c;
+  }
+  .btn--off:hover:not(:disabled) { background: #fecaca; }
+
+  .hint {
+    margin: 22px 0 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  /* ---------- Всплывающее сообщение об ошибке ---------- */
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    transform: translate(-50%, 12px);
+    max-width: calc(100vw - 32px);
+    padding: 12px 20px;
+    background: #b91c1c;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    border-radius: 10px;
+    box-shadow: 0 12px 32px -12px rgba(185, 28, 28, .7);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s, transform .2s;
+    z-index: 100;
+  }
+
+  .toast.is-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Система вентиляции двух лабораторий</h1>
+  <p class="subtitle">Одна вентиляция на две лаборатории — одновременно она может использоваться только одной из них.</p>
+
+  <!-- Глобальный статус вентиляции (FR-01) -->
+  <section class="global-card">
+    <div class="global-card__label">Глобальный статус вентиляции</div>
+    <span id="global-status" class="pill" data-state="none">Не используется</span>
+  </section>
+
+  <!-- Панели управления (FR-02, FR-03) -->
+  <div class="panels">
+
+    <section class="panel" data-lab="1">
+      <div class="panel__head">
+        <h2>Лаборатория-1</h2>
+        <span class="panel__tag">активна</span>
+      </div>
+
+      <div class="panel__row">
+        <span class="panel__row-label">Локальный статус вентиляции</span>
+        <span class="pill" data-role="local-status" data-state="free">Свободно</span>
+      </div>
+
+      <div class="buttons">
+        <button type="button" class="btn" data-action="refresh">Обновить</button>
+        <button type="button" class="btn btn--on" data-action="on">Включить</button>
+        <button type="button" class="btn btn--off" data-action="off">Выключить</button>
+      </div>
+    </section>
+
+    <section class="panel" data-lab="2">
+      <div class="panel__head">
+        <h2>Лаборатория-2</h2>
+        <span class="panel__tag">активна</span>
+      </div>
+
+      <div class="panel__row">
+        <span class="panel__row-label">Локальный статус вентиляции</span>
+        <span class="pill" data-role="local-status" data-state="free">Свободно</span>
+      </div>
+
+      <div class="buttons">
+        <button type="button" class="btn" data-action="refresh">Обновить</button>
+        <button type="button" class="btn btn--on" data-action="on">Включить</button>
+        <button type="button" class="btn btn--off" data-action="off">Выключить</button>
+      </div>
+    </section>
+
+  </div>
+
+  <p class="hint">
+    Локальный статус панели не меняется автоматически при действиях в другой лаборатории —
+    используйте кнопку «Обновить», чтобы синхронизировать его с глобальным статусом.
+  </p>
+
+</div>
+
+<!-- Сообщение об ошибке -->
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Тексты статусов ---------- */
+
+  const GLOBAL_TEXT = {
+    none: "Не используется",
+    lab1: "Используется 1-я лаборатория",
+    lab2: "Используется 2-я лаборатория"
+  };
+
+  const LOCAL_TEXT = {
+    free: "Свободно",
+    busy: "Занято",
+    working: "Работает"
+  };
+
+  const BUSY_ERROR = "Вентиляция используется другой лабораторией";
+
+  /* ---------- Состояние ----------
+     global: 'none' | 'lab1' | 'lab2'
+     labs[n]: 'free' | 'busy' | 'working'
+  --------------------------------- */
+
+  const state = {
+    global: "none",
+    labs: { "1": "free", "2": "free" }
+  };
+
+  /* ---------- DOM ---------- */
+
+  const globalStatusEl = document.getElementById("global-status");
+  const panels = Array.from(document.querySelectorAll(".panel"));
+  const toastEl = document.getElementById("toast");
+  let toastTimer = null;
+
+  /* ---------- Всплывающее сообщение ---------- */
+
+  function showError(message) {
+    toastEl.textContent = message;
+    toastEl.classList.add("is-visible");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toastEl.classList.remove("is-visible");
+    }, 2600);
+  }
+
+  /* ---------- Логика ---------- */
+
+  // FR-06: локальный статус обновляется в соответствии с глобальным
+  function refreshLocal(lab) {
+    const g = state.global;
+    if (g === "none") {
+      state.labs[lab] = "free";
+    } else if (g === "lab" + lab) {
+      state.labs[lab] = "working";
+    } else {
+      state.labs[lab] = "busy";
+    }
+  }
+
+  // FR-04: доступность кнопок в зависимости от локального статуса
+  function isEnabled(action, local) {
+    if (action === "refresh") return local === "free" || local === "busy";
+    if (action === "on")      return local === "free";
+    if (action === "off")     return local === "working";
+    return false;
+  }
+
+  /* ---------- Отрисовка ---------- */
+
+  function render() {
+    // Глобальный статус
+    globalStatusEl.textContent = GLOBAL_TEXT[state.global];
+    globalStatusEl.dataset.state = state.global;
+
+    // Панели
+    panels.forEach(function (panel) {
+      const lab = panel.dataset.lab;
+      const local = state.labs[lab];
+
+      // Индикатор локального статуса
+      const statusEl = panel.querySelector('[data-role="local-status"]');
+      statusEl.textContent = LOCAL_TEXT[local];
+      statusEl.dataset.state = local;
+
+      // Подсветка панели, которая сейчас владеет вентиляцией
+      panel.classList.toggle("is-active", state.global === "lab" + lab);
+
+      // Кнопки
+      panel.querySelectorAll("button[data-action]").forEach(function (btn) {
+        btn.disabled = !isEnabled(btn.dataset.action, local);
+      });
+    });
+  }
+
+  /* ---------- Обработчики ---------- */
+
+  document.addEventListener("click", function (event) {
+    const btn = event.target.closest("button[data-action]");
+    if (!btn || btn.disabled) return;
+
+    const panel = btn.closest(".panel");
+    const lab = panel.dataset.lab;
+    const action = btn.dataset.action;
+
+    if (action === "refresh") {
+      // FR-06
+      refreshLocal(lab);
+
+    } else if (action === "on") {
+      // Вентиляция уже занята другой лабораторией?
+      if (state.global !== "none" && state.global !== "lab" + lab) {
+        // 1) сообщение об ошибке
+        showError(BUSY_ERROR);
+        // 2) то же самое, что и при нажатии "Обновить" → локальный статус "Занято"
+        refreshLocal(lab);
+      } else {
+        // FR-07
+        state.global = "lab" + lab;
+        state.labs[lab] = "working";
+      }
+
+    } else if (action === "off") {
+      // FR-08
+      state.global = "none";
+      state.labs[lab] = "free";
+    }
+
+    render();
+  });
+
+  /* ---------- Инициализация (FR-05) ---------- */
+
+  state.global = "none";
+  state.labs["1"] = "free";
+  state.labs["2"] = "free";
+  render();
+
+})();
+</script>
+</body>
+</html>
