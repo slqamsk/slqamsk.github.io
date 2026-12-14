@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopList — Бизнес-требования</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: #f4f6f9;
+            color: #1e293b;
+            padding: 40px 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 24px;
+            padding: 40px 48px;
+            box-shadow: 0 20px 40px -12px rgba(0,0,0,0.1);
+        }
+        h1 {
+            font-size: 2.4rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #0f172a;
+            border-bottom: 4px solid #e2e8f0;
+            padding-bottom: 16px;
+            margin-bottom: 32px;
+        }
+        h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-top: 40px;
+            margin-bottom: 16px;
+            color: #0f172a;
+            border-left: 6px solid #3b82f6;
+            padding-left: 16px;
+        }
+        h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-top: 28px;
+            margin-bottom: 10px;
+            color: #1e293b;
+        }
+        h4 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-top: 20px;
+            margin-bottom: 6px;
+            color: #334155;
+        }
+        .section {
+            margin-bottom: 40px;
+        }
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 12px 20px;
+            margin: 12px 0 16px 0;
+        }
+        .req-item {
+            background: #f8fafc;
+            padding: 8px 16px 8px 20px;
+            border-radius: 40px;
+            font-size: 0.95rem;
+            border: 1px solid #e9edf2;
+            display: inline-block;
+            margin: 4px 6px 4px 0;
+            transition: all 0.1s ease;
+        }
+        .req-item strong {
+            color: #1e293b;
+            font-weight: 600;
+            margin-right: 6px;
+        }
+        .req-item:hover {
+            background: #eef2f6;
+            border-color: #b9c7da;
+        }
+        .list-block {
+            background: #fafcff;
+            border-radius: 16px;
+            padding: 16px 24px;
+            margin: 8px 0 16px 0;
+            border: 1px solid #e9edf2;
+        }
+        .list-block ul {
+            padding-left: 24px;
+            margin: 8px 0;
+        }
+        .list-block li {
+            margin-bottom: 6px;
+        }
+        .badge {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1e4d8f;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 2px 12px;
+            border-radius: 40px;
+            letter-spacing: 0.02em;
+        }
+        .table-wrap {
+            overflow-x: auto;
+            margin: 16px 0 20px 0;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            background: #fafcff;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+        th {
+            background: #f1f5f9;
+            font-weight: 600;
+            text-align: left;
+            padding: 12px 16px;
+            border-bottom: 2px solid #d1d9e6;
+        }
+        td {
+            padding: 10px 16px;
+            border-bottom: 1px solid #e9edf2;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        .endpoint {
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            background: #f1f5f9;
+            padding: 2px 10px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            color: #0b2b4e;
+            display: inline-block;
+            margin: 2px 0;
+        }
+        .method {
+            font-weight: 600;
+            color: #2563eb;
+        }
+        .code-block {
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 14px 20px;
+            border-radius: 14px;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+            margin: 12px 0;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        hr {
+            border: none;
+            border-top: 2px dashed #d1d9e6;
+            margin: 40px 0 20px 0;
+        }
+        .link {
+            display: inline-block;
+            margin-top: 20px;
+            background: #3b82f6;
+            color: white;
+            padding: 10px 28px;
+            border-radius: 60px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: 0.15s;
+        }
+        .link:hover {
+            background: #2563eb;
+            transform: scale(1.02);
+        }
+        @media (max-width: 640px) {
+            .container {
+                padding: 20px 16px;
+            }
+            h1 {
+                font-size: 1.8rem;
+            }
+            h2 {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <h1>🛒 ShopList — Бизнес-требования (BRD)</h1>
+
+    <!-- ====== БЛОК 1 ====== -->
+    <section class="section">
+        <h2>1. Цель и назначение системы</h2>
+        <div class="list-block">
+            <ul>
+                <li><strong>BR-01.</strong> ShopList должна предоставлять пользователям единое пространство для ведения семейного списка покупок.</li>
+                <li><strong>BR-02.</strong> Система должна позволять нескольким пользователям совместно работать с одним списком покупок в рамках общего домохозяйства.</li>
+                <li><strong>BR-03.</strong> Пользователь должен иметь возможность управлять перечнем продуктов домохозяйства и формировать из него текущий список покупок.</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ====== БЛОК 2 ====== -->
+    <section class="section">
+        <h2>2. Пользователи и домохозяйства</h2>
+        <div class="card-grid">
+            <div class="req-item"><strong>BR-04.</strong> Создание учётной записи и аутентификация</div>
+            <div class="req-item"><strong>BR-05.</strong> Создание домохозяйства</div>
+            <div class="req-item"><strong>BR-06.</strong> Приглашение по ссылке</div>
+            <div class="req-item"><strong>BR-07.</strong> Принятие приглашения</div>
+            <div class="req-item"><strong>BR-08.</strong> Совместное использование списков</div>
+            <div class="req-item"><strong>BR-09.</strong> Доступ только к своим домохозяйствам</div>
+        </div>
+        <div class="list-block">
+            <ul>
+                <li><strong>BR-04.</strong> Пользователь должен иметь возможность создать учётную запись и получить доступ к системе после аутентификации.</li>
+                <li><strong>BR-05.</strong> Пользователь должен иметь возможность создать домохозяйство.</li>
+                <li><strong>BR-06.</strong> Пользователь должен иметь возможность приглашать других пользователей в своё домохозяйство посредством ссылки-приглашения.</li>
+                <li><strong>BR-07.</strong> Приглашённый пользователь должен иметь возможность принять приглашение и получить доступ к данным соответствующего домохозяйства.</li>
+                <li><strong>BR-08.</strong> Участники одного домохозяйства должны совместно использовать общий перечень продуктов и общий список покупок.</li>
+                <li><strong>BR-09.</strong> Пользователь должен иметь возможность работать только с данными домохозяйств, к которым он имеет доступ.</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ====== БЛОК 3 ====== -->
+    <section class="section">
+        <h2>3. Общий перечень продуктов</h2>
+        <div class="card-grid">
+            <div class="req-item"><strong>BR-10.</strong> Общий перечень на домохозяйство</div>
+            <div class="req-item"><strong>BR-11.</strong> Просмотр перечня</div>
+            <div class="req-item"><strong>BR-12.</strong> Добавление продукта</div>
+            <div class="req-item"><strong>BR-13.</strong> Изменение и удаление</div>
+            <div class="req-item"><strong>BR-14.</strong> Выявление продуктов, не включённых в список покупок</div>
+        </div>
+        <div class="list-block">
+            <ul>
+                <li><strong>BR-10.</strong> Каждое домохозяйство должно иметь общий перечень продуктов.</li>
+                <li><strong>BR-11.</strong> Пользователь должен иметь возможность просматривать общий перечень продуктов своего домохозяйства.</li>
+                <li><strong>BR-12.</strong> Пользователь должен иметь возможность добавлять новые продукты в общий перечень.</li>
+                <li><strong>BR-13.</strong> Пользователь должен иметь возможность изменять и удалять продукты из общего перечня.</li>
+                <li><strong>BR-14.</strong> Пользователь должен иметь возможность определить, какие продукты ещё не включены в текущий список покупок.</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ====== БЛОК 4 ====== -->
+    <section class="section">
+        <h2>4. Список покупок</h2>
+        <div class="card-grid">
+            <div class="req-item"><strong>BR-15.</strong> Добавление из общего перечня</div>
+            <div class="req-item"><strong>BR-16.</strong> Просмотр списка</div>
+            <div class="req-item"><strong>BR-17.</strong> Указание количества</div>
+            <div class="req-item"><strong>BR-18.</strong> Отметка «Куплено»</div>
+            <div class="req-item"><strong>BR-19.</strong> Отметка «Не было»</div>
+            <div class="req-item"><strong>BR-20.</strong> Сохранение статусов до ручного управления</div>
+            <div class="req-item"><strong>BR-21.</strong> Удаление одного продукта</div>
+            <div class="req-item"><strong>BR-22.</strong> Удаление всех продуктов</div>
+            <div class="req-item"><strong>BR-23.</strong> Удаление только купленных</div>
+        </div>
+        <div class="list-block">
+            <ul>
+                <li><strong>BR-15.</strong> Пользователь должен иметь возможность добавить продукт из общего перечня в список покупок.</li>
+                <li><strong>BR-16.</strong> Пользователь должен иметь возможность просматривать текущий список покупок своего домохозяйства.</li>
+                <li><strong>BR-17.</strong> Для продукта в списке покупок пользователь должен иметь возможность указать необходимое количество.</li>
+                <li><strong>BR-18.</strong> Пользователь должен иметь возможность отметить продукт как купленный.</li>
+                <li><strong>BR-19.</strong> Пользователь должен иметь возможность отметить продукт как отсутствующий в магазине.</li>
+                <li><strong>BR-20.</strong> Продукты со статусами «Купил» и «Не было» должны сохраняться в списке покупок до выполнения пользователем соответствующей операции управления списком.</li>
+                <li><strong>BR-21.</strong> Пользователь должен иметь возможность удалить отдельный продукт из списка покупок.</li>
+                <li><strong>BR-22.</strong> Пользователь должен иметь возможность удалить все продукты из списка покупок.</li>
+                <li><strong>BR-23.</strong> Пользователь должен иметь возможность удалить из списка покупок все продукты, отмеченные как купленные.</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ====== БЛОК 5 ====== -->
+    <section class="section">
+        <h2>5. Клиентские приложения</h2>
+        <div class="list-block">
+            <ul>
+                <li><strong>BR-24.</strong> Система должна предоставлять веб-приложение для работы со всеми основными функциями ShopList.</li>
+                <li><strong>BR-25.</strong> Система должна предоставлять мобильное приложение с основным функционалом, аналогичным веб-приложению.</li>
+                <li><strong>BR-26.</strong> Веб-приложение и мобильное приложение должны использовать единый API для доступа к данным и выполнения бизнес-операций.</li>
+                <li><strong>BR-27.</strong> Изменения, выполненные одним участником домохозяйства, должны быть доступны другим участникам через используемые ими клиентские приложения.</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ====== БЛОК 6 ====== -->
+    <section class="section">
+        <h2>6. API и общая архитектура</h2>
+        <div class="list-block">
+            <ul>
+                <li><strong>BR-28.</strong> Система должна предоставлять API как единый программный интерфейс для взаимодействия клиентских приложений с серверной частью.</li>
+                <li><strong>BR-29.</strong> API должно обеспечивать операции аутентификации пользователей, управления домохозяйствами, приглашениями, продуктами и списками покупок.</li>
+                <li><strong>BR-30.</strong> Бизнес-правила доступа к данным должны контролироваться на серверной стороне и применяться независимо от типа клиентского приложения.</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ====== БЛОК 7 ====== -->
+    <section class="section">
+        <h2>7. Пользовательский интерфейс и взаимодействие</h2>
+        <div class="list-block">
+            <ul>
+                <li><strong>BR-31.</strong> Веб- и мобильное приложения должны предоставлять пользователю понятную информацию о результатах выполненных операций.</li>
+                <li><strong>BR-32.</strong> Пользователь должен получать информацию об ошибках, препятствующих выполнению операции.</li>
+            </ul>
+        </div>
+    </section>
+
+    <hr>
+
+    <!-- ========================================== -->
+    <!-- ====== ТРЕБОВАНИЯ К MVP ====== -->
+    <!-- ========================================== -->
+
+    <h1 style="border-bottom-color: #2563eb; margin-top: 20px;">⚙️ Требования к MVP</h1>
+
+    <!-- БАЗА ДАННЫХ -->
+    <section class="section">
+        <h2>1. База данных</h2>
+        <p style="margin-bottom: 12px;"><span class="badge">Реляционная БД</span></p>
+
+        <h3>users</h3>
+        <div class="table-wrap">
+            <table>
+                <tr><th>Поле</th><th>Описание</th></tr>
+                <tr><td><code>id</code></td><td>PK</td></tr>
+                <tr><td><code>email</code></td><td>уникальный, обязательный</td></tr>
+                <tr><td><code>password_hash</code></td><td>обязательный</td></tr>
+                <tr><td><code>created_at</code></td><td>—</td></tr>
+            </table>
+        </div>
+
+        <h3>households</h3>
+        <div class="table-wrap">
+            <table>
+                <tr><th>Поле</th><th>Описание</th></tr>
+                <tr><td><code>id</code></td><td>PK</td></tr>
+                <tr><td><code>name</code></td><td>обязательный</td></tr>
+                <tr><td><code>created_by</code></td><td>FK → <code>users.id</code></td></tr>
+                <tr><td><code>created_at</code></td><td>—</td></tr>
+            </table>
+        </div>
+
+        <h3>household_members</h3>
+        <div class="table-wrap">
+            <table>
+                <tr><th>Поле</th><th>Описание</th></tr>
+                <tr><td><code>household_id</code></td><td>FK → <code>households.id</code></td></tr>
+                <tr><td><code>user_id</code></td><td>FK → <code>users.id</code></td></tr>
+                <tr><td><code>role</code></td><td><code>owner</code> / <code>member</code></td></tr>
+                <tr><td><code>created_at</code></td><td>—</td></tr>
+                <tr><td colspan="2"><strong>PK</strong> (<code>household_id</code>, <code>user_id</code>)</td></tr>
+            </table>
+        </div>
+
+        <h3>household_invitations</h3>
+        <div class="table-wrap">
+            <table>
+                <tr><th>Поле</th><th>Описание</th></tr>
+                <tr><td><code>id</code></td><td>PK</td></tr>
+                <tr><td><code>household_id</code></td><td>FK</td></tr>
+                <tr><td><code>token</code></td><td>уникальный</td></tr>
+                <tr><td><code>created_by</code></td><td>FK → <code>users.id</code></td></tr>
+                <tr><td><code>expires_at</code></td><td>—</td></tr>
+                <tr><td><code>created_at</code></td><td>—</td></tr>
+            </table>
+        </div>
+
+        <h3>products</h3>
+        <p style="font-size: 0.95rem; color: #475569;">Общий каталог продуктов конкретного домохозяйства.</p>
+        <div class="table-wrap">
+            <table>
+                <tr><th>Поле</th><th>Описание</th></tr>
+                <tr><td><code>id</code></td><td>PK</td></tr>
+                <tr><td><code>household_id</code></td><td>FK</td></tr>
+                <tr><td><code>name</code></td><td>обязательный</td></tr>
+                <tr><td><code>created_at</code></td><td>—</td></tr>
+                <tr><td><code>updated_at</code></td><td>—</td></tr>
+                <tr><td colspan="2"><strong>Уникальность:</strong> (<code>household_id</code>, <code>name</code>)</td></tr>
+            </table>
+        </div>
+
+        <h3>shopping_items</h3>
+        <p style="font-size: 0.95rem; color: #475569;">Продукты, добавленные в список покупок.</p>
+        <div class="table-wrap">
+            <table>
+                <tr><th>Поле</th><th>Описание</th></tr>
+                <tr><td><code>id</code></td><td>PK</td></tr>
+                <tr><td><code>household_id</code></td><td>FK</td></tr>
+                <tr><td><code>product_id</code></td><td>FK → <code>products.id</code></td></tr>
+                <tr><td><code>quantity</code></td><td>текст</td></tr>
+                <tr><td><code>status</code></td><td><code>pending</code> / <code>bought</code> / <code>not_available</code></td></tr>
+                <tr><td><code>created_at</code></td><td>—</td></tr>
+                <tr><td><code>updated_at</code></td><td>—</td></tr>
+                <tr><td colspan="2"><strong>Уникальность:</strong> (<code>household_id</code>, <code>product_id</code>)</td></tr>
+            </table>
+        </div>
+    </section>
+
+    <!-- ====== API ====== -->
+    <section class="section">
+        <h2>2. API</h2>
+        <p style="background: #f1f5f9; padding: 8px 16px; border-radius: 60px; display: inline-block; margin-bottom: 16px;">🔐 Все эндпойнты требуют аутентификации, кроме регистрации, авторизации и принятия приглашения</p>
+
+        <h3>Аутентификация</h3>
+        <div class="list-block">
+            <ul>
+                <li><span class="endpoint"><span class="method">POST</span> /api/auth/register</span> — регистрация пользователя</li>
+                <li><span class="endpoint"><span class="method">POST</span> /api/auth/login</span> — авторизация</li>
+                <li><span class="endpoint"><span class="method">POST</span> /api/auth/logout</span> — выход</li>
+                <li><span class="endpoint"><span class="method">GET</span> /api/auth/me</span> — текущий пользователь</li>
+            </ul>
+        </div>
+
+        <h3>Домохозяйство</h3>
+        <div class="list-block">
+            <ul>
+                <li><span class="endpoint"><span class="method">POST</span> /api/households</span> — создать домохозяйство</li>
+                <li><span class="endpoint"><span class="method">GET</span> /api/households</span> — получить домохозяйства пользователя</li>
+                <li><span class="endpoint"><span class="method">GET</span> /api/households/{id}</span> — получить домохозяйство</li>
+                <li><span class="endpoint"><span class="method">GET</span> /api/households/{id}/members</span> — получить участников</li>
+            </ul>
+        </div>
+
+        <h3>Приглашения</h3>
+        <div class="list-block">
+            <ul>
+                <li><span class="endpoint"><span class="method">POST</span> /api/households/{id}/invitations</span> — создать приглашение</li>
+                <li><span class="endpoint"><span class="method">POST</span> /api/invitations/{token}/accept</span> — принять приглашение</li>
+            </ul>
+        </div>
+
+        <h3>Общий список продуктов</h3>
+        <div class="list-block">
+            <ul>
+                <li><span class="endpoint"><span class="method">GET</span> /api/households/{id}/products</span> — получить продукты</li>
+                <li><span class="endpoint"><span class="method">POST</span> /api/households/{id}/products</span> — создать продукт</li>
+                <li><span class="endpoint"><span class="method">GET</span> /api/households/{id}/products/{productId}</span> — получить продукт</li>
+                <li><span class="endpoint"><span class="method">PUT</span> /api/households/{id}/products/{productId}</span> — изменить продукт</li>
+                <li><span class="endpoint"><span class="method">DELETE</span> /api/households/{id}/products/{productId}</span> — удалить продукт</li>
+            </ul>
+        </div>
+
+        <h3>Список покупок</h3>
+        <div class="list-block">
+            <ul>
+                <li><span class="endpoint"><span class="method">GET</span> /api/households/{id}/shopping-items</span> — получить список покупок</li>
+                <li><span class="endpoint"><span class="method">POST</span> /api/households/{id}/shopping-items</span> — добавить продукт в список</li>
+                <li><span class="endpoint"><span class="method">GET</span> /api/households/{id}/shopping-items/{itemId}</span> — получить запись</li>
+                <li><span class="endpoint"><span class="method">PUT</span> /api/households/{id}/shopping-items/{itemId}</span> — изменить количество/статус</li>
+                <li><span class="endpoint"><span class="method">DELETE</span> /api/households/{id}/shopping-items/{itemId}</span> — удалить запись</li>
+                <li><span class="endpoint"><span class="method">DELETE</span> /api/households/{id}/shopping-items</span> — удалить весь список</li>
+                <li><span class="endpoint"><span class="method">DELETE</span> /api/households/{id}/shopping-items?status=bought</span> — удалить купленные</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ====== ВЕБ-ПРИЛОЖЕНИЕ ====== -->
+    <section class="section">
+        <h2>3. Веб-приложение</h2>
+        <p style="background: #f1f5f9; padding: 8px 16px; border-radius: 60px; display: inline-block; margin-bottom: 12px;">🎨 Сохраняет структуру и визуальную логику прототипа ShopList</p>
+
+        <h3>Страницы</h3>
+
+        <h4>🏠 Главная</h4>
+        <ul>
+            <li>Краткое описание ShopList.</li>
+            <li>Отображение текущего домохозяйства.</li>
+        </ul>
+
+        <h4>🔐 Авторизация</h4>
+        <ul>
+            <li>Регистрация.</li>
+            <li>Вход.</li>
+            <li>Выход.</li>
+        </ul>
+
+        <h4>🏘️ Домохозяйство</h4>
+        <ul>
+            <li>Название домохозяйства.</li>
+            <li>Список участников.</li>
+            <li>Создание ссылки-приглашения.</li>
+            <li>Возможность принять приглашение по ссылке.</li>
+        </ul>
+
+        <h4>📋 Общий список продуктов</h4>
+        <ul>
+            <li>Список продуктов текущего домохозяйства.</li>
+            <li>Переключатель: «Все продукты» / «Не в списке покупок».</li>
+            <li>Добавление продукта в список покупок.</li>
+            <li>Добавление нового продукта.</li>
+            <li>Редактирование продукта.</li>
+            <li>Удаление продукта.</li>
+        </ul>
+
+        <h4>🛒 Список покупок</h4>
+        <p>Для каждого продукта:</p>
+        <ul>
+            <li>название;</li>
+            <li>количество;</li>
+            <li>«Купил»;</li>
+            <li>«Не было»;</li>
+            <li>удаление записи.</li>
+        </ul>
+        <p>Статусы «Купил» и «Не было» визуально выделяются.</p>
+        <p><strong>Кнопки:</strong></p>
+        <ul>
+            <li>«Удалить всё»;</li>
+            <li>«Удалить купленные».</li>
+        </ul>
+
+        <h4>✏️ Добавление/редактирование продукта</h4>
+        <ul>
+            <li>Название — обязательное, 2–280 символов, не только пробелы.</li>
+            <li>«Сохранить».</li>
+            <li>«Отмена».</li>
+            <li>«Удалить» в режиме редактирования.</li>
+        </ul>
+
+        <h3>Общее поведение</h3>
+        <ul>
+            <li>Общее меню: Главная | Общий список | Список покупок | Домохозяйство | Добавить продукт.</li>
+            <li>Все операции выполняются через API.</li>
+            <li>Уведомления об успешных и ошибочных операциях остаются на экране.</li>
+            <li>Во время API-операции отображается индикатор загрузки и блокируется интерфейс.</li>
+            <li>После изменения данных интерфейс обновляется без полной перезагрузки.</li>
+            <li>После массового удаления список обновляется.</li>
+            <li>Пользователь видит только данные домохозяйств, участником которых он является.</li>
+        </ul>
+    </section>
+
+    <!-- ====== МОБИЛЬНОЕ ПРИЛОЖЕНИЕ ====== -->
+    <section class="section">
+        <h2>4. Мобильное приложение</h2>
+        <p style="background: #f1f5f9; padding: 8px 16px; border-radius: 60px; display: inline-block; margin-bottom: 12px;">📱 Тот же основной функционал, что и веб-приложение, используя те же API</p>
+
+        <h3>Экраны</h3>
+
+        <h4>🔐 Авторизация</h4>
+        <ul>
+            <li>Регистрация.</li>
+            <li>Вход.</li>
+            <li>Выход.</li>
+        </ul>
+
+        <h4>🏘️ Выбор домохозяйства</h4>
+        <ul>
+            <li>Список домохозяйств пользователя.</li>
+            <li>Создание домохозяйства.</li>
+            <li>Переход в домохозяйство.</li>
+        </ul>
+
+        <h4>📋 Общий список продуктов</h4>
+        <ul>
+            <li>Список продуктов.</li>
+            <li>Фильтр «Все продукты» / «Не в списке покупок».</li>
+            <li>Добавление в список покупок.</li>
+            <li>Создание продукта.</li>
+            <li>Редактирование продукта.</li>
+            <li>Удаление продукта.</li>
+        </ul>
+
+        <h4>🛒 Список покупок</h4>
+        <ul>
+            <li>Название продукта.</li>
+            <li>Количество.</li>
+            <li>«Купил».</li>
+            <li>«Не было».</li>
+            <li>Удаление записи.</li>
+            <li>«Удалить всё».</li>
+            <li>«Удалить купленные».</li>
+        </ul>
+
+        <h4>🏘️ Домохозяйство</h4>
+        <ul>
+            <li>Название.</li>
+            <li>Участники.</li>
+            <li>Создание ссылки-приглашения.</li>
+            <li>Принятие приглашения по ссылке.</li>
+        </ul>
+
+        <h3>Общее поведение</h3>
+        <ul>
+            <li>Используются те же эндпойнты API, что и веб-приложением.</li>
+            <li>Аутентификация и авторизация выполняются через API.</li>
+            <li>Данные синхронизируются между всеми устройствами участников домохозяйства.</li>
+            <li>Ошибки и успешные операции отображаются пользователю.</li>
+            <li>Во время выполнения API-запросов отображается индикатор загрузки.</li>
+            <li>После изменения данных интерфейс обновляется без перезапуска приложения.</li>
+        </ul>
+    </section>
+
+</div>
+</body>
+</html>
