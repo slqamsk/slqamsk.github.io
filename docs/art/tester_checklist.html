@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Каталог задач тестировщика — интерактивный чек-лист</title>
+<style>
+  :root{
+    --bg:#0f172a; --panel:#1e293b; --panel2:#273449; --text:#e2e8f0; --muted:#94a3b8;
+    --accent:#38bdf8; --accent2:#22c55e; --border:#334155; --danger:#f87171;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:linear-gradient(160deg,#0b1220,#111c2e 60%,#0f172a);color:var(--text);min-height:100vh}
+  header{position:sticky;top:0;z-index:10;background:rgba(15,23,42,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);padding:18px 22px}
+  .head-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;max-width:1180px;margin:0 auto}
+  h1{font-size:1.25rem;margin:0;letter-spacing:.2px}
+  .sub{color:var(--muted);font-size:.85rem;margin-top:3px}
+  .progress-wrap{min-width:260px;flex:1;max-width:420px}
+  .progress-meta{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);margin-bottom:6px}
+  .bar{height:10px;background:#0b1220;border:1px solid var(--border);border-radius:99px;overflow:hidden}
+  .bar-fill{height:100%;width:0;background:linear-gradient(90deg,#0ea5e9,#22c55e);transition:width .25s ease}
+  .toolbar{max-width:1180px;margin:14px auto 0;display:flex;flex-wrap:wrap;gap:10px}
+  input[type=search],select{background:var(--panel);border:1px solid var(--border);color:var(--text);padding:10px 12px;border-radius:10px;font-size:.9rem;outline:none}
+  input[type=search]{flex:1;min-width:220px}
+  input[type=search]:focus,select:focus{border-color:var(--accent)}
+  button{background:var(--panel);border:1px solid var(--border);color:var(--text);padding:10px 14px;border-radius:10px;cursor:pointer;font-size:.9rem;transition:.15s}
+  button:hover{border-color:var(--accent);color:var(--accent)}
+  button.primary{background:var(--accent);color:#062033;border-color:var(--accent);font-weight:700}
+  button.primary:hover{filter:brightness(1.1);color:#062033}
+  main{max-width:1180px;margin:22px auto 60px;padding:0 22px;display:grid;grid-template-columns:1fr;gap:18px}
+  .card{background:linear-gradient(180deg,var(--panel),#1a2537);border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+  .card-head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;user-select:none}
+  .card-head:hover{background:rgba(56,189,248,.05)}
+  .chev{color:var(--muted);transition:transform .2s;font-size:.8rem}
+  .card.collapsed .chev{transform:rotate(-90deg)}
+  .card.collapsed .card-body{display:none}
+  .icon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#0b1220;border:1px solid var(--border);font-size:1rem}
+  .card-title{flex:1;font-weight:700;font-size:1rem}
+  .count{font-size:.75rem;color:var(--muted);background:#0b1220;border:1px solid var(--border);padding:4px 9px;border-radius:99px;white-space:nowrap}
+  .mini-bar{width:80px;height:6px;background:#0b1220;border-radius:99px;overflow:hidden}
+  .mini-fill{height:100%;width:0;background:var(--accent2);transition:width .25s}
+  .card-body{border-top:1px solid var(--border);padding:6px 10px 12px}
+  .task{display:flex;gap:11px;align-items:flex-start;padding:11px 10px;border-radius:9px;cursor:pointer}
+  .task:hover{background:rgba(148,163,184,.07)}
+  .task input{margin-top:2px;width:18px;height:18px;accent-color:var(--accent2);cursor:pointer;flex:0 0 auto}
+  .task-text{font-size:.92rem;line-height:1.45}
+  .task.done .task-text{color:var(--muted);text-decoration:line-through}
+  .tag{display:inline-block;font-size:.68rem;color:var(--accent);border:1px solid rgba(56,189,248,.35);padding:1px 7px;border-radius:99px;margin-left:7px;vertical-align:1px;text-decoration:none}
+  .tag.hot{color:#fbbf24;border-color:rgba(251,191,36,.4)}
+  .empty{padding:20px;color:var(--muted);text-align:center;display:none}
+  footer{text-align:center;color:var(--muted);font-size:.8rem;padding:0 20px 30px}
+  @media print{
+    header{position:static;background:#fff;color:#000;border:none}
+    body{background:#fff;color:#000}
+    .toolbar,.progress-wrap,.count,.mini-bar,button{display:none!important}
+    .card{break-inside:avoid;border-color:#ccc;box-shadow:none;background:#fff}
+    .card-title,.task-text{color:#000}
+    .task.done .task-text{text-decoration:none;color:#000}
+    .card.collapsed .card-body{display:block}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="head-row">
+    <div>
+      <h1>🧪 Каталог задач тестировщика</h1>
+      <div class="sub">Полный рабочий чек-лист: от требований и тест-дизайна до окружения и релиза</div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-meta"><span>Общий прогресс</span><span id="progressText">0 / 0</span></div>
+      <div class="bar"><div class="bar-fill" id="progressFill"></div></div>
+    </div>
+  </div>
+  <div class="toolbar">
+    <input type="search" id="search" placeholder="Поиск по задачам…">
+    <select id="filter">
+      <option value="all">Все задачи</option>
+      <option value="open">Только невыполненные</option>
+      <option value="done">Только выполненные</option>
+    </select>
+    <button id="expandAll">Развернуть всё</button>
+    <button id="collapseAll">Свернуть всё</button>
+    <button id="reset" class="primary">Сбросить прогресс</button>
+  </div>
+</header>
+
+<main id="app"></main>
+<footer>Отмечайте задачи — прогресс сохраняется в этом браузере. Можно распечатать как обычный чек-лист.</footer>
+
+<script>
+const DATA = [
+  {id:"req", icon:"📋", title:"Требования и планирование", tasks:[
+    "Изучить бизнес-требования и цели продукта",
+    "Провести ревью требований и найти противоречия",
+    "Проверить требования на тестируемость и однозначность",
+    "Выявить пробелы и задать вопросы аналитику или заказчику",
+    "Определить границы и объём тестирования",
+    "Составить тест-план: цели, сроки, ресурсы, риски",
+    "Оценить трудозатраты и согласовать оценку",
+    "Определить критерии входа и выхода из тестирования",
+    "Согласовать стратегию тестирования с командой",
+    "Составить матрицу рисков и приоритетов",
+    "Определить тестовые уровни и виды проверок",
+    "Спланировать регрессионный набор",
+    "Согласовать план тестирования с заказчиком"
+  ]},
+  {id:"design", icon:"✏️", title:"Тест-дизайн и документация", tasks:[
+    "Разбить требования на проверяемые утверждения",
+    "Составить чек-лист проверок",
+    "Написать тест-кейсы с предусловиями и шагами",
+    "Определить ожидаемые результаты",
+    "Применить классы эквивалентности и граничные значения",
+    "Составить таблицы решений для сложной логики",
+    "Проверить попарные комбинации параметров",
+    "Спроектировать позитивные сценарии",
+    "Спроектировать негативные сценарии",
+    "Добавить проверки прав доступа и ролей",
+    "Проверить сценарии восстановления после ошибок",
+    "Создать тестовые сценарии end-to-end",
+    "Связать тест-кейсы с требованиями через трассировку",
+    "Провести ревью тест-кейсов с командой",
+    "Обновить тестовую документацию после изменений",
+    "Согласовать тест-кейсы и чек-листы"
+  ]},
+  {id:"data", icon:"🗄️", title:"Тестовые данные", tasks:[
+    "Определить наборы данных для позитивных проверок",
+    "Подготовить данные для негативных и граничных проверок",
+    "Сгенерировать тестовых пользователей и роли",
+    "Подготовить данные для интеграций и внешних систем",
+    "Создать данные с разными статусами и состояниями",
+    "Подготовить большие объёмы данных для нагрузочных проверок",
+    "Замаскировать или обезличить персональные данные",
+    "Проверить целостность и согласованность данных",
+    "Сохранить скрипты генерации и сброса данных",
+    "Подготовить данные для регрессии и повторных прогонов",
+    "Очистить тестовые данные после проверок",
+    "Согласовать использование данных с безопасностью"
+  ]},
+  {id:"env", icon:"🖥️", title:"Окружение и доступы", tasks:[
+    "Определить требования к тестовому стенду",
+    "Запросить доступы к среде, БД и сервисам",
+    "Развернуть или обновить тестовое окружение",
+    "Проверить доступность приложения и зависимостей",
+    "Настроить конфигурацию под тестовые сценарии",
+    "Подготовить тестовые учётные записи",
+    "Настроить логирование и сбор диагностики",
+    "Проверить интеграции с внешними сервисами",
+    "Обеспечить изоляцию тестовых данных от продакшена",
+    "Поддерживать окружение в актуальном состоянии",
+    "Согласовать окна обновления стенда",
+    "Задокументировать настройки окружения"
+  ]},
+  {id:"exec", icon:"▶️", title:"Выполнение тестирования", tasks:[
+    "Провести дымовое тестирование сборки",
+    "Выполнить функциональные тест-кейсы",
+    "Проверить граничные значения и негативные сценарии",
+    "Проверить права доступа и разграничение ролей",
+    "Провести интеграционные проверки",
+    "Выполнить end-to-end сценарии",
+    "Проверить совместимость с браузерами и устройствами",
+    "Проверить локализацию и форматы данных",
+    "Провести исследовательское тестирование",
+    "Выполнить регрессионный набор",
+    "Перепроверить исправленные дефекты",
+    "Зафиксировать результаты и доказательства",
+    "Обновить статусы тест-кейсов"
+  ]},
+  {id:"bugs", icon:"🐞", title:"Анализ багов и дефектов", tasks:[
+    "Воспроизвести дефект и определить шаги",
+    "Проверить, не является ли поведение ожидаемым",
+    "Найти дубликаты и связанные баги",
+    "Оценить критичность и приоритет дефекта",
+    "Оформить баг-репорт с окружением и доказательствами",
+    "Приложить логи, скриншоты и видео",
+    "Передать баг разработчику и уточнить детали",
+    "Провести триаж дефектов с командой",
+    "Проанализировать причины повторяющихся багов",
+    "Проверить исправление и закрыть дефект",
+    "Обновить статус и регрессионный набор по багу",
+    "Подготовить сводку по дефектам для релиза"
+  ]},
+  {id:"auto", icon:"🤖", title:"Автоматизация и инструменты", tasks:[
+    "Выбрать сценарии, подходящие для автоматизации",
+    "Настроить фреймворк и структуру автотестов",
+    "Написать автотесты для критичных сценариев",
+    "Добавить тестовые данные и фикстуры",
+    "Настроить запуск тестов в CI",
+    "Обеспечить стабильность и изоляцию тестов",
+    "Настроить отчёты и логирование прогонов",
+    "Поддерживать автотесты при изменениях",
+    "Проверить покрытие критичных функций",
+    "Настроить параллельный запуск тестов",
+    "Провести ревью автотестов",
+    "Задокументировать запуск и поддержку тестов"
+  ]},
+  {id:"report", icon:"📊", title:"Отчётность и метрики", tasks:[
+    "Собирать статистику выполнения тестов",
+    "Считать покрытие требований тестами",
+    "Отслеживать динамику дефектов",
+    "Готовить ежедневный или еженедельный статус",
+    "Фиксировать блокеры и риски",
+    "Готовить отчёт о результатах тестирования",
+    "Согласовать отчёт с руководителем или заказчиком",
+    "Вести метрики качества релиза",
+    "Анализировать причины дефектов на прод-среде",
+    "Обновлять дашборд качества",
+    "Готовить итоговую сводку по релизу",
+    "Архивировать результаты и артефакты"
+  ]},
+  {id:"comm", icon:"🤝", title:"Коммуникация и согласования", tasks:[
+    "Провести встречу по планированию тестирования",
+    "Согласовать критерии приёмки",
+    "Обсудить спорные требования с аналитиком",
+    "Согласовать тест-план и стратегию",
+    "Согласовать тестовые данные и доступы",
+    "Провести демонстрацию результатов",
+    "Согласовать документ: чек-лист, тест-кейсы, отчёт",
+    "Эскалировать блокеры и критические риски",
+    "Согласовать перенос сроков или объёма",
+    "Передать знания команде поддержки",
+    "Провести ретроспективу по качеству",
+    "Зафиксировать договорённости и решения"
+  ]},
+  {id:"release", icon:"🚀", title:"Релиз и приёмка", tasks:[
+    "Проверить готовность релизной сборки",
+    "Выполнить приёмочные тесты",
+    "Провести финальную регрессию",
+    "Проверить миграции и обновление данных",
+    "Проверить откат и восстановление",
+    "Согласовать чек-лист релиза",
+    "Подготовить release notes для тестирования",
+    "Провести смоук на проде после выката",
+    "Проверить критичные бизнес-сценарии",
+    "Собрать обратную связь после релиза",
+    "Зафиксировать известные ограничения",
+    "Закрыть релиз и архивировать артефакты"
+  ]},
+  {id:"process", icon:"⚙️", title:"Процессы и развитие", tasks:[
+    "Описать и актуализировать процесс тестирования",
+    "Провести аудит тестовой документации",
+    "Улучшить шаблоны баг-репортов и тест-кейсов",
+    "Внедрить чек-листы для типовых проверок",
+    "Провести анализ причин пропущенных дефектов",
+    "Организовать базу знаний по тестированию",
+    "Провести обучение команды",
+    "Оценить и внедрить новые инструменты",
+    "Автоматизировать рутинные отчёты",
+    "Провести ретроспективу процесса",
+    "Обновить матрицу рисков",
+    "Спланировать развитие тестирования на квартал"
+  ]}
+];
+
+const app = document.getElementById('app');
+const state = JSON.parse(localStorage.getItem('testerChecklistV1') || '{}');
+
+function taskKey(catId, idx){ return catId + ':' + idx; }
+
+function render(){
+  app.innerHTML = '';
+  DATA.forEach(cat => {
+    const card = document.createElement('section');
+    card.className = 'card';
+    card.dataset.cat = cat.id;
+
+    const total = cat.tasks.length;
+    const done = cat.tasks.filter((_,i)=>state[taskKey(cat.id,i)]).length;
+
+    card.innerHTML = `
+      <div class="card-head">
+        <span class="chev">▼</span>
+        <span class="icon">${cat.icon}</span>
+        <span class="card-title">${cat.title}</span>
+        <span class="mini-bar"><span class="mini-fill" data-mini="${cat.id}"></span></span>
+        <span class="count" data-count="${cat.id}">${done} / ${total}</span>
+      </div>
+      <div class="card-body">
+        ${cat.tasks.map((t,i)=>`
+          <label class="task ${state[taskKey(cat.id,i)]?'done':''}" data-text="${t.toLowerCase()}">
+            <input type="checkbox" data-key="${taskKey(cat.id,i)}" ${state[taskKey(cat.id,i)]?'checked':''}>
+            <span class="task-text">${t}</span>
+          </label>`).join('')}
+      </div>`;
+    app.appendChild(card);
+    card.querySelector('.card-head').addEventListener('click', ()=>card.classList.toggle('collapsed'));
+  });
+  bind();
+  updateProgress();
+}
+
+function bind(){
+  document.querySelectorAll('input[type=checkbox]').forEach(cb=>{
+    cb.addEventListener('change', e=>{
+      const key = e.target.dataset.key;
+      state[key] = e.target.checked;
+      localStorage.setItem('testerChecklistV1', JSON.stringify(state));
+      e.target.closest('.task').classList.toggle('done', e.target.checked);
+      updateProgress();
+      applyFilter();
+    });
+  });
+}
+
+function updateProgress(){
+  let total=0, done=0;
+  DATA.forEach(cat=>{
+    const d = cat.tasks.filter((_,i)=>state[taskKey(cat.id,i)]).length;
+    const t = cat.tasks.length;
+    done += d; total += t;
+    const c = document.querySelector(`[data-count="${cat.id}"]`);
+    const m = document.querySelector(`[data-mini="${cat.id}"]`);
+    if(c) c.textContent = `${d} / ${t}`;
+    if(m) m.style.width = (t? d/t*100:0) + '%';
+  });
+  document.getElementById('progressText').textContent = `${done} / ${total}`;
+  document.getElementById('progressFill').style.width = (total? done/total*100:0) + '%';
+}
+
+function applyFilter(){
+  const q = document.getElementById('search').value.trim().toLowerCase();
+  const f = document.getElementById('filter').value;
+  DATA.forEach(cat=>{
+    const card = document.querySelector(`.card[data-cat="${cat.id}"]`);
+    let visible = 0;
+    card.querySelectorAll('.task').forEach(task=>{
+      const checked = task.querySelector('input').checked;
+      const matchesText = !q || task.dataset.text.includes(q);
+      const matchesState = f==='all' || (f==='done' && checked) || (f==='open' && !checked);
+      const show = matchesText && matchesState;
+      task.style.display = show ? '' : 'none';
+      if(show) visible++;
+    });
+    card.style.display = visible ? '' : 'none';
+    card.classList.toggle('collapsed', false);
+  });
+}
+
+document.getElementById('search').addEventListener('input', applyFilter);
+document.getElementById('filter').addEventListener('change', applyFilter);
+document.getElementById('expandAll').addEventListener('click', ()=>document.querySelectorAll('.card').forEach(c=>c.classList.remove('collapsed')));
+document.getElementById('collapseAll').addEventListener('click', ()=>document.querySelectorAll('.card').forEach(c=>c.classList.add('collapsed')));
+document.getElementById('reset').addEventListener('click', ()=>{
+  if(confirm('Сбросить все отметки?')){
+    Object.keys(state).forEach(k=>delete state[k]);
+    localStorage.removeItem('testerChecklistV1');
+    render();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
